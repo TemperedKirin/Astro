@@ -1,0 +1,44 @@
+---
+import { ClientRouter } from "astro:transitions";
+
+interface Props {
+  name: string;
+  url: string;
+  isBig?: boolean;
+}
+const { name, url, isBig = false } = Astro.props;
+const id = url ? url.split('/').slice(-2, -1)[0] : '';
+const imageUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+---
+<ClientRouter />
+<a href={`/pokemons/${name}`} class:list = {[
+  'block',
+  'border-gray-300',
+  'rounded-lg',
+  'p-4',
+  'text-center',
+  'hover:bg-slate-700',
+  {
+    'border': !isBig,
+    'col-span-2': isBig,
+  },
+]}>
+    <img src={imageUrl} alt={name}
+      transition:name={`${name}-image`}
+      class:list = {[
+      'w-24',
+      'h-24',
+      'mx-auto',
+      {
+        'w-56': isBig,
+        'h-56': isBig,
+      },
+    ]} />
+    <h2 class:list = {[
+      'capitalize',
+      'mt-2',
+      {
+        'text-3xl': isBig,
+      },
+    ]}>#{id} {name}</h2>
+</a>

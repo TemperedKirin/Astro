@@ -1,0 +1,58 @@
+---
+import type { GetStaticPaths } from "astro";
+import MainLayout from "../../layouts/MainLayout.astro";
+import PokemonCard from "../../components/pokemons/PokemonCard.astro";
+import type { PokemonListResponse } from "../../interfaces/pokemon-list.response";
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  try {
+    const resp = await fetch('https://pokeapi.co/api/v2/pokemon?limit=151');
+    const { results } = (await resp.json()) as PokemonListResponse;
+    
+    console.log(`✅ Generando ${results.length} rutas estáticas para pokémon`);
+    
+    return results.map(({ name, url }) => ({
+      params: { name }, 
+      props: { url }
+    }));
+  } catch (error) {
+    console.error('❌ Error en getStaticPaths:', error);
+    return [];
+  }
+};
+
+const { name } = Astro.params;
+
+// Carga el detalle del pokémon por nombre para obtener el ID real y la URL correcta:
+const pokemonDetail = await fetch(`https://pokeapi.co/api/v2/pokemon/${name}`).then((res) => res.json()) as { id: number; species: { url: string } };
+
+const id = String(pokemonDetail.id);
+const url = pokemonDetail.species.url || `https://pokeapi.co/api/v2/pokemon/${id}/`;
+const audioUrl = `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${id}.ogg`;
+
+console.log('Params:', { name, url });
+console.log('ID extraído:', id);
+console.log('URL del audio:', audioUrl);
+---
+
+<MainLayout title={name}>
+    <section class="mt-10 mx-10 flex flex-col justify-center items-center">
+        <div>
+            <a onclick="window.history.back(); return false;" href="#" class="text-blue-500 hover:underline cursor-pointer">Back</a>
+            <h1 class="text-5xl capitalize">{name}</h1>
+        </div>
+        <PokemonCard name={name} url={url} isBig/>        
+        <audio controls class="mt-5">
+            <source src={audioUrl} type="audio/ogg" />
+        </audio>
+    </section>
+  
+</MainLayout>
+
+<style>
+  a {
+    @reference "../../styles/global.css";
+    @apply hover:underline text-blue-500;
+  }
+</style>
+

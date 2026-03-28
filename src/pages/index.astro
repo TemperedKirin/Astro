@@ -1,17 +1,22 @@
 ---
 
----
+import MainLayout from '../layouts/MainLayout.astro'
+import type { PokemonListResponse } from '../interfaces/pokemon-list.response';
+import PokemonCard from '../components/pokemons/PokemonCard.astro';
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+const response = await fetch('https://pokeapi.co/api/v2/pokemon');
+const data = await response.json() as PokemonListResponse;
+const title = 'Astro - Pokémon Static';
+---
+	<MainLayout title={title}>
+		<h1 class="text-3xl">Pokemon List</h1>
+		<p class="mt-4"><a href="/pokemons/page/1" class="text-blue-500 hover:underline">Ver todos los Pokémon paginados</a></p>
+		<section
+		aria-label="Pokemon List"
+		class="grid grid-cols-1 sm:grid-cols-4 md:grid-cols-5 gap-4 mt-5">
+	{data.results.map((pokemon) => (
+	<PokemonCard 
+	name={pokemon.name} 
+	url={pokemon.url} />
+	))}</section>
+	</MainLayout>

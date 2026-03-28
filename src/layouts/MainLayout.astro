@@ -1,0 +1,39 @@
+---
+import  { siteInfo } from '../consts/siteInfo';
+import '../styles/global.css' 
+
+interface Props {
+  title: string;
+  image?: string;
+  description?: string;
+}
+siteInfo
+const { title = siteInfo.title, description = siteInfo.description, image } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content={description} />
+    <meta name="author" content={siteInfo.author} />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={image} />}
+    
+    <title>{title}</title>
+  </head>
+  <body class="bg-slate-800 text-slate-100 m-auto max-w-3xl">  
+    <main class="mt-10">
+      <slot />
+    </main>
+  </body>
+</html>
